@@ -133,3 +133,76 @@ def predict_submission(template, image_root):
 
 def _format_pose(array):
     return ";".join(f"{value:.12g}" for value in array.ravel())
+
+
+def predict_dataset_sfm(image_names, image_dir, work_dir,
+                        max_image_size=1024, max_num_features=4096, min_model_size=3):
+    """Assignment 2, step 1: SIFT + exhaustive matching + incremental SfM with bundle adjustment.
+
+    Each reconstruction COLMAP builds is one predicted scene (cluster).
+    Images that are not registered in any reconstruction are predicted as outliers (cluster -1).
+    Returns a DataFrame with columns image, cluster, R (3x3), t (3,).
+    """
+    import os
+    import shutil
+    from pathlib import Path
+
+    import numpy as np
+    import pandas as pd
+    import pycolmap
+
+    work_dir = Path(work_dir)
+    shutil.rmtree(work_dir, ignore_errors=True)
+    link_dir = work_dir / "images"
+    (work_dir / "sparse").mkdir(parents=True)
+    link_dir.mkdir(parents=True)
+    image_names = list(image_names)
+    for name in image_names:  # only the given images are used (e.g. the held-out ones)
+        os.symlink(Path(image_dir).resolve() / name, link_dir / name)
+    db = work_dir / "database.db"
+
+    # 1) SIFT features (the options API changed between pycolmap versions)
+    try:
+        if hasattr(pycolmap, "FeatureExtractionOptions"):
+            opts = pycolmap.FeatureExtractionOptions()
+            opts.max_image_size = max_image_size
+            opts.sift.max_num_features = max_num_features
+            pycolmap.extract_features(db, link_dir, extraction_options=opts)
+        else:
+            opts = pycolmap.SiftExtractionOptions()
+            opts.max_image_size = max_image_size
+            opts.max_num_features = max_num_features
+            pycolmap.extract_features(db, link_dir, sift_options=opts)
+    except (AttributeError, TypeError) as err:
+        print("Using default extraction options:", err)
+        db.unlink(missing_ok=True)
+        pycolmap.extract_features(db, link_dir)
+
+    # 2) Match every image pair and verify the matches geometrically
+    pycolmap.match_exhaustive(db)
+
+    # 3) Incremental SfM with bundle adjustment
+    try:
+        mapper_opts = pycolmap.IncrementalPipelineOptions()
+        mapper_opts.min_model_size = min_model_size
+        maps = pycolmap.incremental_mapping(db, link_dir, work_dir / "sparse", options=mapper_opts)
+    except (AttributeError, TypeError) as err:
+        print("Using default mapping options:", err)
+        maps = pycolmap.incremental_mapping(db, link_dir, work_dir / "sparse")
+
+    rows, seen = [], set()
+    for cluster_id, rec in enumerate(maps.values()):
+        for img in rec.images.values():
+            registered = getattr(img, "has_pose", getattr(img, "registered", True))
+            registered = registered() if callable(registered) else registered
+            if not registered or img.name in seen:
+                continue
+            pose = img.cam_from_world() if callable(img.cam_from_world) else img.cam_from_world
+            rows.append({"image": img.name, "cluster": cluster_id,
+                         "R": np.array(pose.rotation.matrix()), "t": np.array(pose.translation)})
+            seen.add(img.name)
+    for name in image_names:
+        if name not in seen:
+            rows.append({"image": name, "cluster": -1,
+                         "R": np.full((3, 3), np.nan), "t": np.full(3, np.nan)})
+    return pd.DataFrame(rows)
