@@ -39,8 +39,8 @@ In Assignment 1 we matched image pairs with SIFT and chained the pairwise poses.
 | Model | Pose mAA | Clustering precision | Score |
 |---|---|---|---|
 | Assignment 1: SIFT pairwise baseline | 0.0089 | 0.5775 | 0.0169 |
-| Assignment 2, Step 1: SIFT + SfM | 0.1352 | 0.6154 | 0.1913 |
-| Assignment 2, Step 2: DISK + LightGlue + SfM | 0.1993 | 0.6667 | 0.2021 |
+| Assignment 2, Step 1: SIFT + SfM | 0.1445 | 0.6154 | 0.2081 |
+| Assignment 2, Step 2: DISK + LightGlue + SfM | 0.2163 | 0.6667 | 0.2045 |
 | Assignment 2, Step 3: Step 2 + inlier threshold | 0.1951 | 0.7308 | **0.2453** |
 
 Step 3 is our final method. It works well on the four phototourism datasets (mean score 0.6333), but it is still weak on the other nine (0.0729). The scores of every dataset and the full discussion are in the notebook.
@@ -66,6 +66,6 @@ This notebook is written for Google Colab with a GPU (we used a T4).
 3. **Google Drive is optional.** Step 3 saves its results to the Drive of the person who runs the notebook, so it can continue if Colab disconnects. To run without Drive, change `use_drive = True` to `use_drive = False` in the first code cell of Step 3. The results are then kept only until the Colab session ends.
 4. Run all cells. The notebook asks for the three CSV files first and then for `kaggle.json`. It installs the packages and downloads the training images (4.84 GB) by itself. If Drive is on, it also asks for permission at the start of Step 3.
 
-**Running time.** We did not time a full run from the beginning, but it should take several hours, because Step 3 tries many thresholds. Step 1 took about 27 minutes and Step 2 about 32 minutes on the held-out images. Steps 1 and 2 do not need Drive.
+**Running time.** Our last full run took about 75 minutes on a T4, but Step 3 only read the results that we had already saved on Drive. Without these saved results it should take several hours, because Step 3 tries many thresholds. On the held-out images Step 1 took about 21 minutes and Step 2 about 37 minutes. Steps 1 and 2 do not need Drive.
 
-**Different results.** The scores can change a little between runs. The thresholds 300, 400 and 500 were very close on the tuning images (0.2682, 0.2651 and 0.2657), so a new run can also choose a different threshold.
+**Different results.** The scores can change a little between runs. We ran Steps 1 and 2 two times on the held-out images: Step 1 got 0.1913 and then 0.2081, and Step 2 got 0.2021 and then 0.2045. The table above shows the last run. Step 3 was measured only once. The thresholds 300, 400 and 500 were very close on the tuning images (0.2682, 0.2651 and 0.2657), so a new run can also choose a different threshold.
