@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from .data import load_image
+from .utils import to_scorer_format  # the notebook imports it from here
 
 
 @dataclass(frozen=True)
@@ -335,15 +336,6 @@ def predict_dataset_lightglue(image_names, image_dir, work_dir, max_size=1024, n
     mapper_opts.min_model_size = min_model_size
     maps = pycolmap.incremental_mapping(db, link_dir, work_dir / "sparse", options=mapper_opts)
     return read_reconstructions(maps, names)
-
-
-def to_scorer_format(pred):
-    """Convert our output (cluster numbers) to the format of score_validation (scene = clusterN / outliers)."""
-    out = pred.copy()
-    out["scene"] = out["cluster"].map(lambda c: "outliers" if c < 0 else f"cluster{c}")
-    out["R"] = [R if c >= 0 else np.eye(3) for R, c in zip(out["R"], out["cluster"])]
-    out["t"] = [t if c >= 0 else np.zeros(3) for t, c in zip(out["t"], out["cluster"])]
-    return out[["image", "scene", "R", "t"]]
 
 
 # Assignment 2, step 3: the step 2 pipeline in two parts, so we run the GPU matching once

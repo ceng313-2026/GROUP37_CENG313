@@ -23,6 +23,8 @@
 | `src/data.py` | Loading the competition data |
 | `src/models.py` | The baseline and the Assignment 2 methods |
 | `src/evaluation.py` | The held-out split and the local score |
+| `src/utils.py` | A helper that prepares our predictions for the local score |
+| `submissions/` | Screenshot of our Kaggle score |
 
 ## Method (Assignment 2)
 
@@ -45,7 +47,7 @@ In Assignment 1 we matched image pairs with SIFT and chained the pairwise poses.
 
 Step 3 is our final method. It works well on the four phototourism datasets (mean score 0.6333), but it is still weak on the other nine (0.0729). The scores of every dataset and the full discussion are in the notebook.
 
-**Kaggle.** We submitted the Assignment 1 baseline as a late submission on 13.11.2026 ([submission notebook](https://www.kaggle.com/code/kayraorbay/notebookf452731e5f?scriptVersionId=369238802)). It got 3.20 / 100 on the public and 2.32 / 100 on the private leaderboard. For comparison, the winning team reported 52.64 on the public leaderboard ([1st place write-up](https://www.kaggle.com/competitions/image-matching-challenge-2025/writeups/ns64-1st-place-solution)). The Assignment 2 scores are only local.
+**Kaggle.** We submitted the Assignment 1 baseline as a late submission on 13.11.2026 ([submission notebook](https://www.kaggle.com/code/kayraorbay/notebookf452731e5f?scriptVersionId=369238802)). It got 3.20 / 100 on the public and 2.32 / 100 on the private leaderboard ([screenshot](submissions/assignment1_kaggle_score.png)). For comparison, the winning team reported 52.64 on the public leaderboard ([1st place write-up](https://www.kaggle.com/competitions/image-matching-challenge-2025/writeups/ns64-1st-place-solution)). The Assignment 2 scores are only local.
 
 ## How to Run
 
